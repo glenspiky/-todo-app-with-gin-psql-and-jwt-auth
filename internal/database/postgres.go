@@ -2,13 +2,41 @@ package database
 
 import (
 	"context"
+	"log"
 
-	"github.com/jackc/pgx/v4/pgxpool"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func Connect(databaseURL string) (*pgxpool.Pool, error) {
 	var ctx context.Context = context.Background()
 
-	var config *pgxpool.Pool
+	var config *pgxpool.Config
 	var err error
+
+	config, err = pgxpool.ParseConfig(databaseURL)
+
+	if err != nil {
+		log.Printf("Unable to parse DB_URL %v", err)
+		return nil, err
+	}
+
+	var pool *pgxpool.Pool
+	pool, err = pgxpool.NewWithConfig(ctx, config)
+
+	if err != nil {
+		log.Printf("Unable to parse DB_URL %v", err)
+		return nil, err
+	}
+
+	err = pool.Ping(ctx)
+	if err != nil {
+		log.Printf("Unable to parse DB_URL %v", err)
+		pool.Close()
+		return nil, err
+
+	}
+
+	log.Println("Connected to database successfully")
+
+	return pool, nil
 }
